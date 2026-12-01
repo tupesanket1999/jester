@@ -1,0 +1,133 @@
+{
+  "accent": [
+    217,
+    115,
+    46
+  ],
+  "bats": true,
+  "eyes": [
+    [
+      39,
+      178
+    ],
+    [
+      117,
+      160
+    ]
+  ],
+  "lines": {
+    "break": [
+      "You have toiled for fifty minutes. Stretch, sip some water, rest your eyes. I'll keep watch.",
+      "Even the dead take breaks. Stand up and stretch a little."
+    ],
+    "done": [
+      "The bell has tolled. {p} is finished.",
+      "Psst. {p} is done. Even the bats are impressed.",
+      "Rest easy. {p} has passed peacefully into done.",
+      "{p} is complete. I collected it myself.",
+      "Another task laid to rest. {p} is finished.",
+      "Done, in {p}. No souls were harmed."
+    ],
+    "hub": [
+      "A whisper from beyond: ",
+      "Psst. A reminder: "
+    ],
+    "idle": [
+      "{p} finished long ago. It haunts the terminal, waiting for you.",
+      "Psst. {p} has been done a while. The candles are burning low.",
+      "{p} still waits in the dark. No rush. I have eternity."
+    ],
+    "test": [
+      "Psst. It's Skully. I'll whisper when your tasks are done."
+    ],
+    "wait": [
+      "Psst. {p} is waiting for your yes.",
+      "A little permission, please. {p} cannot move on without you.",
+      "{p} lingers at the gate. It needs your OK.",
+      "Knock knock. {p} needs your say-so."
+    ]
+  },
+  "name": "skully",
+  "orb": [
+    80,
+    160,
+    255
+  ],
+  "puppet": {
+    "canvas": [
+      257.54276827371694,
+      450
+    ],
+    "parts": [
+      {
+        "name": "body",
+        "pivot": [
+          128.3926905132193,
+          450.054432348367
+        ],
+        "png": "body.png",
+        "x": 32.892690513219286,
+        "y": 205.05443234836702
+      },
+      {
+        "name": "chain",
+        "pivot": [
+          108.47589424572317,
+          231.64852255054433
+        ],
+        "png": "chain.png",
+        "x": 77.68273716951788,
+        "y": 226.74961119751165
+      },
+      {
+        "name": "armL",
+        "pivot": [
+          81.18195956454122,
+          253.6936236391913
+        ],
+        "png": "armL.png",
+        "x": 47.23950233281493,
+        "y": 246.69517884914464
+      },
+      {
+        "name": "armR",
+        "pivot": [
+          182.65940902021774,
+          246.69517884914464
+        ],
+        "png": "armR.png",
+        "x": 152.56609642301711,
+        "y": 231.29860031104198
+      },
+      {
+        "name": "head",
+        "pivot": [
+          104.97667185069984,
+          223.950233281493
+        ],
+        "png": "head.png",
+        "x": 0,
+        "y": 0
+      }
+    ]
+  },
+  "scale": 1,
+  "size": [
+    130,
+    175
+  ],
+  "sounds": {
+    "click": "sounds/clack.wav",
+    "done": "sounds/toll.wav",
+    "drag": "sounds/jingle.wav",
+    "error": "sounds/thud.wav",
+    "trick": "sounds/ooo.wav",
+    "waiting": "sounds/rattle.wav"
+  },
+  "states": {},
+  "voice": {
+    "name": "com.apple.eloquence.en-US.Sandy",
+    "pitch": 1.0,
+    "rate": 1.0
+  }
+}
