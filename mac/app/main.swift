@@ -628,6 +628,7 @@ final class Mascot: NSObject, NSApplicationDelegate, NSTextFieldDelegate {
     NSWorkspace.shared.notificationCenter.addObserver(self, selector: #selector(frontChanged(_:)), name: NSWorkspace.didActivateApplicationNotification, object: nil)
     frontPid = NSWorkspace.shared.frontmostApplication?.processIdentifier ?? 0
     registerHotKey()
+    DistributedNotificationCenter.default().addObserver(self, selector: #selector(showAgain), name: SHOW_NOTE, object: nil)
 
     Timer.scheduledTimer(withTimeInterval: 1.0 / 20, repeats: true) { [weak self] _ in self?.animate() }
     Timer.scheduledTimer(withTimeInterval: 0.25, repeats: true) { [weak self] _ in self?.poll() }
@@ -1353,6 +1354,13 @@ final class Mascot: NSObject, NSApplicationDelegate, NSTextFieldDelegate {
     hidden.toggle()
     NSAnimationContext.runAnimationGroup { $0.duration = 0.25; panel.animator().alphaValue = hidden ? 0 : 1 }
   }
+  /// The app was opened again (Applications, Spotlight, `open`): come back if hidden.
+  @objc func showAgain() {
+    if hidden { toggleHidden() }
+    panel.orderFrontRegardless()
+    log("shown: app opened")
+  }
+  func applicationShouldHandleReopen(_ sender: NSApplication, hasVisibleWindows flag: Bool) -> Bool { showAgain(); return false }
   @objc func quit() { log("quit from menu"); exit(0) }  // LaunchAgent KeepAlive only restarts on crash
 
   func registerHotKey() {
@@ -1381,6 +1389,36 @@ final class Mascot: NSObject, NSApplicationDelegate, NSTextFieldDelegate {
       let id4 = EventHotKeyID(signature: OSType(0x4A535452), id: 3)
       let st = RegisterEventHotKey(code, mods, id4, GetApplicationEventTarget(), 0, &hotKeyRef4)
       log("dismiss hotkey \(dismissSpec): \(st == noErr ? "registered" : "FAILED \(st)")")
+    }
+  }
+}
+
+// Opened by hand (Finder, Spotlight, Launchpad, `open`) rather than by launchd: hand over, so there is only ever one
+// Jester and it stays the one launchd starts at login. A running mascot is told to show itself; otherwise the
+// LaunchAgent is started. With no agent plist (a bare build) this process just runs.
+let SHOW_NOTE = Notification.Name("io.github.tupesanket1999.jester.show")
+do {
+  let labels = ["io.github.tupesanket1999.jester", "homebrew.mxcl.jester"]
+  if !labels.contains(ProcessInfo.processInfo.environment["XPC_SERVICE_NAME"] ?? "") {
+    try? fm.removeItem(atPath: CACHE + "/disabled")   // opening the app means "on", like `jester on`
+    let me = getpid()
+    if let id = Bundle.main.bundleIdentifier,
+       NSRunningApplication.runningApplications(withBundleIdentifier: id).contains(where: { $0.processIdentifier != me }) {
+      DistributedNotificationCenter.default().postNotificationName(SHOW_NOTE, object: nil, userInfo: nil, deliverImmediately: true)
+      exit(0)
+    }
+    func launchctl(_ args: [String]) -> Bool {
+      let p = Process(); p.executableURL = URL(fileURLWithPath: "/bin/launchctl"); p.arguments = args
+      p.standardOutput = FileHandle.nullDevice; p.standardError = FileHandle.nullDevice
+      guard (try? p.run()) != nil else { return false }
+      p.waitUntilExit(); return p.terminationStatus == 0
+    }
+    let domain = "gui/\(getuid())"
+    for label in labels {
+      let plist = HOME + "/Library/LaunchAgents/\(label).plist"
+      guard fm.fileExists(atPath: plist) else { continue }
+      // bootstrap if unloaded (`jester off`), else kickstart (loaded but not running, e.g. after Quit)
+      if launchctl(["bootstrap", domain, plist]) || launchctl(["kickstart", "\(domain)/\(label)"]) { exit(0) }
     }
   }
 }

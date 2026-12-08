@@ -39,8 +39,17 @@ cd mac
 
 `install.sh` compiles `jester-hook` and `Jester.app` (bundle id `io.github.tupesanket1999.jester`) into
 `~/.local/share/jester`, copies the bot packs from [`../packs`](../packs), links `jester` and `jester-hook` into
-`~/.local/bin` (make sure that is on your `PATH`), and starts a LaunchAgent. At the end it asks whether to add the
-Claude Code hooks for you (`jester hooks install`); say no and nothing in your Claude settings changes.
+`~/.local/bin` (make sure that is on your `PATH`), moves `Jester.app` into `/Applications` (or `~/Applications`, if
+that is not writable; `~/.local/share/jester/Jester.app` is left as a link to it), and
+starts a LaunchAgent, which also starts him at every login (toggle: System Settings → General → Login Items, "Allow in
+the Background"). Opening Jester from Applications or Spotlight brings him back if he is hidden, quit or `jester off`.
+At the end it asks whether to add the Claude Code hooks for you (`jester hooks install`); say no and nothing in your
+Claude settings changes. Then it runs `jester demo`.
+
+```bash
+./install.sh --hooks      # add the hooks without asking (--no-hooks: never ask)
+./install.sh --no-demo    # skip the demo
+```
 
 ## Hooks
 
@@ -180,6 +189,7 @@ The API the hub must implement is described in [`../docs/HUB_API.md`](../docs/HU
 jester off
 launchctl bootout "gui/$(id -u)/io.github.tupesanket1999.jester" 2>/dev/null
 rm ~/Library/LaunchAgents/io.github.tupesanket1999.jester.plist ~/.local/bin/jester-hook ~/.local/bin/jester
+rm -rf /Applications/Jester.app ~/Applications/Jester.app
 rm -rf ~/.local/share/jester ~/.cache/jester ~/.config/jester
 # and remove the jester-hook entries from ~/.claude/settings.json
 ```
